@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Vana Formu')}"></head>
+<body class="bg-slate-50">
+<div class="flex h-screen overflow-hidden">
+    <div th:replace="~{layout :: sidebar}"></div>
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <div th:replace="~{layout :: topbar(${valve.id == null ? 'Yeni Vana' : 'Vana Düzenle'})}"></div>
+        <div th:replace="~{layout :: flash}"></div>
+
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="max-w-4xl mx-auto">
+
+                <div class="flex items-center gap-3 mb-6">
+                    <a th:href="@{/valves}"
+                       class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    </a>
+                    <h2 class="text-lg font-semibold text-slate-800"
+                        th:text="${valve.id == null ? 'Yeni Vana Kaydı' : 'Vana Düzenle'}">Form</h2>
+                </div>
+
+                <form th:action="@{/valves/save}" method="post" class="space-y-6">
+                    <input type="hidden" th:name="id" th:value="${valve.id}">
+
+                    <!-- Temel Bilgiler -->
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <div class="w-1.5 h-5 bg-blue-600 rounded-full"></div>
+                            Temel Bilgiler
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Seri No</label>
+                                <input type="text" name="serialNo" th:value="${valve.serialNo}"
+                                       placeholder="Otomatik oluşturulur"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Vana Tipi *</label>
+                                <select name="valveType" required
+                                        class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Seçiniz...</option>
+                                    <option th:each="t : ${types}" th:value="${t}"
+                                            th:text="${t.label}"
+                                            th:selected="${valve.valveType == t}">Tip</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Durum</label>
+                                <select name="status"
+                                        class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="ACTIVE" th:selected="${valve.status?.name() == 'ACTIVE'}">Aktif</option>
+                                    <option value="MAINTENANCE" th:selected="${valve.status?.name() == 'MAINTENANCE'}">Bakımda</option>
+                                    <option value="WARNING" th:selected="${valve.status?.name() == 'WARNING'}">Uyarı</option>
+                                    <option value="CRITICAL" th:selected="${valve.status?.name() == 'CRITICAL'}">Kritik</option>
+                                    <option value="OUT_OF_SERVICE" th:selected="${valve.status?.name() == 'OUT_OF_SERVICE'}">Hizmet Dışı</option>
+                                    <option value="RETIRED" th:selected="${valve.status?.name() == 'RETIRED'}">Emekli</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Teknik Özellikler -->
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <div class="w-1.5 h-5 bg-orange-500 rounded-full"></div>
+                            Teknik Özellikler
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">DN (Nominal Çap)</label>
+                                <input type="text" name="dn" th:value="${valve.dn}" placeholder="DN100"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">PN (Basınç)</label>
+                                <input type="text" name="pn" th:value="${valve.pn}" placeholder="PN40"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Gövde Malzeme</label>
+                                <input type="text" name="bodyMaterial" th:value="${valve.bodyMaterial}" placeholder="Carbon Steel"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Trim Malzeme</label>
+                                <input type="text" name="trimMaterial" th:value="${valve.trimMaterial}" placeholder="SS316"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Seal Malzeme</label>
+                                <input type="text" name="sealMaterial" th:value="${valve.sealMaterial}" placeholder="PTFE"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">API Standardı</label>
+                                <input type="text" name="apiStandard" th:value="${valve.apiStandard}" placeholder="API 6D"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Sertifika No</label>
+                                <input type="text" name="certificateNo" th:value="${valve.certificateNo}"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Test Basıncı (bar)</label>
+                                <input type="number" step="0.1" name="testPressure" th:value="${valve.testPressure}"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarihler -->
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <div class="w-1.5 h-5 bg-green-500 rounded-full"></div>
+                            Tarihler
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Üretim Tarihi</label>
+                                <input type="date" name="productionDate"
+                                       th:value="${valve.productionDate}"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Test Tarihi</label>
+                                <input type="date" name="testDate"
+                                       th:value="${valve.testDate}"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Sevkiyat Tarihi</label>
+                                <input type="date" name="shipmentDate"
+                                       th:value="${valve.shipmentDate}"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Garanti Bitiş</label>
+                                <input type="date" name="warrantyExpiry"
+                                       th:value="${valve.warrantyExpiry}"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Müşteri & Tesis -->
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <div class="w-1.5 h-5 bg-purple-500 rounded-full"></div>
+                            Müşteri & Tesis
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Müşteri</label>
+                                <select name="customer.id" id="customerSelect"
+                                        class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Müşteri Seçiniz</option>
+                                    <option th:each="c : ${customers}"
+                                            th:value="${c.id}"
+                                            th:text="${c.name}"
+                                            th:selected="${valve.customer?.id == c.id}">Müşteri</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Tesis</label>
+                                <select name="facility.id"
+                                        class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Tesis Seçiniz</option>
+                                    <option th:each="f : ${facilities}"
+                                            th:value="${f.id}"
+                                            th:text="${f.name}"
+                                            th:selected="${valve.facility?.id == f.id}">Tesis</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Notlar</label>
+                            <textarea name="notes" rows="3" th:text="${valve.notes}"
+                                      placeholder="Vana hakkında notlar..."
+                                      class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="flex items-center justify-end gap-3">
+                        <a th:href="@{/valves}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition-colors">
+                            İptal
+                        </a>
+                        <button type="submit"
+                                class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+document.getElementById('customerSelect').addEventListener('change', function() {
+    const customerId = this.value;
+    const facilitySelect = document.querySelector('select[name="facility.id"]');
+    
+    facilitySelect.innerHTML = '<option value="">Tesis Seçiniz</option>';
+    
+    if (!customerId) return;
+    
+    fetch('/api/customers/' + customerId + '/facilities')
+        .then(r => r.json())
+        .then(facilities => {
+            facilities.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = f.name;
+                facilitySelect.appendChild(opt);
+            });
+        });
+});
+</script>
+</body>
+</html>

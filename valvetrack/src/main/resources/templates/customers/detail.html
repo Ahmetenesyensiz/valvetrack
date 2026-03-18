@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Müşteri Detayı')}"></head>
+<body class="bg-slate-50">
+<div class="flex h-screen overflow-hidden">
+    <div th:replace="~{layout :: sidebar}"></div>
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <div th:replace="~{layout :: topbar('Müşteri Detayı')}"></div>
+        <div th:replace="~{layout :: flash}"></div>
+
+        <main class="flex-1 overflow-y-auto p-6">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <a th:href="@{/customers}" class="text-slate-400 hover:text-slate-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </a>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800" th:text="${customer.name}">Müşteri</h2>
+                        <p class="text-slate-500 text-sm" th:text="${customer.sector ?: 'Sektör belirtilmemiş'}">Sektör</p>
+                    </div>
+                    <span th:if="${customer.active}"
+                          class="bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full">Aktif</span>
+                </div>
+                <a th:href="@{/customers/{id}/edit(id=${customer.id})}"
+                   class="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    Düzenle
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Sol: İletişim + Tesis Ekle -->
+                <div class="space-y-5">
+
+                    <!-- İletişim Bilgileri -->
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <h3 class="font-semibold text-slate-800 mb-4 text-sm uppercase tracking-wide">İletişim Bilgileri</h3>
+                        <div class="space-y-3">
+                            <div th:if="${customer.contactPerson}" class="flex justify-between text-sm border-b border-slate-50 pb-2">
+                                <span class="text-slate-500">İlgili Kişi</span>
+                                <span class="font-medium text-slate-700" th:text="${customer.contactPerson}">-</span>
+                            </div>
+                            <div th:if="${customer.phone}" class="flex justify-between text-sm border-b border-slate-50 pb-2">
+                                <span class="text-slate-500">Telefon</span>
+                                <span class="font-medium text-slate-700" th:text="${customer.phone}">-</span>
+                            </div>
+                            <div th:if="${customer.email}" class="flex justify-between text-sm border-b border-slate-50 pb-2">
+                                <span class="text-slate-500">Email</span>
+                                <span class="font-medium text-blue-600" th:text="${customer.email}">-</span>
+                            </div>
+                            <div th:if="${customer.country}" class="flex justify-between text-sm border-b border-slate-50 pb-2">
+                                <span class="text-slate-500">Ülke</span>
+                                <span class="font-medium text-slate-700" th:text="${customer.country}">-</span>
+                            </div>
+                            <div th:if="${customer.address}" class="text-sm pt-1">
+                                <span class="text-slate-500 block mb-1">Adres</span>
+                                <span class="text-slate-700" th:text="${customer.address}">-</span>
+                            </div>
+                            <div th:if="${customer.contactPerson == null and customer.phone == null and customer.email == null}"
+                                 class="text-slate-400 text-sm text-center py-2">
+                                İletişim bilgisi eklenmemiş
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Yeni Tesis Ekle -->
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Yeni Tesis Ekle
+                        </h3>
+                        <form th:action="@{/customers/{id}/facility(id=${customer.id})}" method="post" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Tesis Adı *</label>
+                                <input type="text" name="name" required placeholder="örn: Ankara Kompresör İstasyonu"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Konum</label>
+                                <input type="text" name="location" placeholder="örn: Ankara, Türkiye"
+                                       class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <button type="submit"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-medium transition-colors">
+                                Tesis Ekle
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sağ: Tesisler -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-semibold text-slate-800">Tesisler</h3>
+                            <span class="text-xs text-slate-400"
+                                  th:text="${facilities != null ? #lists.size(facilities) : 0} + ' tesis'">0 tesis</span>
+                        </div>
+
+                        <div th:if="${facilities == null or #lists.isEmpty(facilities)}"
+                             class="px-5 py-12 text-center">
+                            <svg class="w-10 h-10 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                            </svg>
+                            <p class="text-slate-400 text-sm">Henüz tesis eklenmemiş</p>
+                            <p class="text-slate-400 text-xs mt-1">Sol panelden yeni tesis ekleyebilirsiniz</p>
+                        </div>
+
+                        <div th:if="${facilities != null and !#lists.isEmpty(facilities)}"
+                             class="divide-y divide-slate-50">
+                            <div th:each="facility : ${facilities}"
+                                 class="px-5 py-4 hover:bg-slate-50 transition-colors">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-slate-800 text-sm" th:text="${facility.name}">Tesis</div>
+                                            <div class="text-slate-400 text-xs mt-0.5"
+                                                 th:text="${facility.location ?: 'Konum belirtilmemiş'}">Konum</div>
+                                        </div>
+                                    </div>
+                                    <a th:href="@{/valves?facilityId={fid}(fid=${facility.id})}"
+                                       class="text-xs text-blue-600 hover:underline flex-shrink-0">
+                                        Vanaları Gör →
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bu müşteriye ait vanalar -->
+                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm mt-5">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-semibold text-slate-800">Bu Müşteriye Ait Vanalar</h3>
+                            <a th:href="@{/valves/new}" class="text-xs text-blue-600 hover:underline">+ Vana Ekle</a>
+                        </div>
+                        <div th:if="${valves == null or #lists.isEmpty(valves)}"
+                             class="px-5 py-8 text-center text-slate-400 text-sm">
+                            Bu müşteriye ait vana kaydı yok
+                        </div>
+                        <div th:if="${valves != null and !#lists.isEmpty(valves)}"
+                             class="divide-y divide-slate-50">
+                            <div th:each="v : ${valves}"
+                                 class="px-5 py-3 flex items-center justify-between hover:bg-slate-50">
+                                <div>
+                                    <div class="font-mono text-sm font-semibold text-slate-700" th:text="${v.serialNo}">SN</div>
+                                    <div class="text-xs text-slate-400" th:text="${v.valveType?.label ?: '-'}">Tip</div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span th:switch="${v.status?.name()}">
+                                        <span th:case="'ACTIVE'" class="bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full">Aktif</span>
+                                        <span th:case="'CRITICAL'" class="bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded-full">Kritik</span>
+                                        <span th:case="'WARNING'" class="bg-yellow-100 text-yellow-700 text-xs font-semibold px-2 py-0.5 rounded-full">Uyarı</span>
+                                        <span th:case="'MAINTENANCE'" class="bg-blue-100 text-blue-700 text-xs font-semibold px-2 py-0.5 rounded-full">Bakımda</span>
+                                        <span th:case="*" class="bg-slate-100 text-slate-600 text-xs font-semibold px-2 py-0.5 rounded-full" th:text="${v.status?.label}">-</span>
+                                    </span>
+                                    <a th:href="@{/valves/{id}(id=${v.id})}"
+                                       class="text-xs text-blue-600 hover:underline">Detay →</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

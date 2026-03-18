@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş - ValveTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 min-h-screen flex items-center justify-center p-4">
+<div class="w-full max-w-md">
+    <!-- Logo -->
+    <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-orange-500 rounded-2xl mb-4 shadow-lg">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </div>
+        <h1 class="text-3xl font-bold text-white">ValveTrack</h1>
+        <p class="text-slate-400 mt-1 text-sm">Kurvalf Vana A.Ş. — Vana Yaşam Döngüsü Takip Sistemi</p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-white rounded-2xl shadow-2xl p-8">
+        <h2 class="text-xl font-bold text-slate-800 mb-6">Sisteme Giriş</h2>
+
+        <!-- Error -->
+        <div th:if="${error}" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span th:text="${error}">Hata</span>
+        </div>
+
+        <!-- Success -->
+        <div th:if="${message}" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-4 text-sm">
+            <span th:text="${message}">Mesaj</span>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kullanıcı Adı</label>
+                    <input type="text" name="username" required autofocus
+                           placeholder="kullanici_adi"
+                           class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Şifre</label>
+                    <input type="password" name="password" required
+                           placeholder="••••••••"
+                           class="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-colors text-sm mt-2">
+                    Giriş Yap
+                </button>
+            </div>
+        </form>
+
+        <!-- Demo Accounts -->
+        <div class="mt-6 pt-6 border-t border-slate-100">
+            <p class="text-xs text-slate-500 font-medium mb-3">Demo Hesaplar:</p>
+            <div class="grid grid-cols-3 gap-2">
+                <div class="text-center p-2 bg-slate-50 rounded-lg">
+                    <div class="text-xs font-bold text-slate-700">admin</div>
+                    <div class="text-xs text-slate-500">admin123</div>
+                    <div class="text-xs text-blue-600 mt-1">Yönetici</div>
+                </div>
+                <div class="text-center p-2 bg-slate-50 rounded-lg">
+                    <div class="text-xs font-bold text-slate-700">uretim</div>
+                    <div class="text-xs text-slate-500">uretim123</div>
+                    <div class="text-xs text-green-600 mt-1">Üretim</div>
+                </div>
+                <div class="text-center p-2 bg-slate-50 rounded-lg">
+                    <div class="text-xs font-bold text-slate-700">saha</div>
+                    <div class="text-xs text-slate-500">saha123</div>
+                    <div class="text-xs text-orange-600 mt-1">Saha</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-center text-slate-500 text-xs mt-6">© 2026 Kurvalf Vana A.Ş. — Tüm Hakları Saklıdır</p>
+</div>
+</body>
+</html>

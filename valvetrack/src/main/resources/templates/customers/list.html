@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Müşteriler')}"></head>
+<body class="bg-slate-50">
+<div class="flex h-screen overflow-hidden">
+    <div th:replace="~{layout :: sidebar}"></div>
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <div th:replace="~{layout :: topbar('Müşteriler')}"></div>
+        <div th:replace="~{layout :: flash}"></div>
+
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="flex items-center justify-between mb-6">
+                <p class="text-slate-500 text-sm" th:text="${#lists.size(customers)} + ' müşteri kayıtlı'">0</p>
+                <a th:href="@{/customers/new}"
+                   class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Yeni Müşteri
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div th:if="${#lists.isEmpty(customers)}"
+                     class="col-span-3 bg-white rounded-xl border border-slate-100 shadow-sm p-12 text-center">
+                    <svg class="w-10 h-10 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
+                    <p class="text-slate-400">Henüz müşteri yok</p>
+                    <a th:href="@{/customers/new}" class="text-blue-600 hover:underline text-sm mt-1 inline-block">İlk müşteriyi ekle →</a>
+                </div>
+
+                <a th:each="customer : ${customers}"
+                   th:href="@{/customers/{id}(id=${customer.id})}"
+                   class="bg-white rounded-xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:-translate-y-0.5 transition-all block">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <span th:if="${customer.active}"
+                              class="bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full">Aktif</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-1" th:text="${customer.name}">Müşteri</h3>
+                    <p class="text-slate-500 text-sm mb-3" th:text="${customer.sector ?: 'Sektör belirtilmemiş'}">Sektör</p>
+                    <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-50">
+                        <span th:if="${customer.contactPerson}" th:text="${customer.contactPerson}">Kişi</span>
+                        <span th:text="${#lists.size(customer.facilities ?: {})} + ' tesis'">0 tesis</span>
+                    </div>
+                </a>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
