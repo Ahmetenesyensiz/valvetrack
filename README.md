@@ -1,161 +1,138 @@
-# ValveTrack — Vana Yaşam Döngüsü Takip Sistemi
-
-> Kurvalf Vana A.Ş. için geliştirilmiş endüstriyel vana takip ve bakım yönetim sistemi.
-
-![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-green) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2019-blue) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38bdf8)
-
+# ValveTrack
+ 
+Endüstriyel vanaların kurulumdan hurdaya kadar tüm yaşam döngüsünü takip eden web tabanlı
+varlık yönetim sistemi. Saha teknisyeni vananın üzerindeki QR kodu okutur, o vananın tüm
+geçmişini görür ve yeni bakım kaydını yerinde girer.
+ 
+`Java 17` `Spring Boot` `Spring Security` `MSSQL` `JPA/Hibernate` `Thymeleaf` `Bootstrap`
+ 
 ---
-
-## 📌 Proje Hakkında
-
-1970'ten beri faaliyet gösteren Kurvalf Vana A.Ş., API 6D ve API 6FA sertifikalı endüstriyel vana üreticisidir. Bu sistem; fabrika çıkışından müşteri sahasına kadar her vananın yaşam döngüsünü dijital ortamda yönetmek için geliştirilmiştir.
-
+ 
+## Ekran Görüntüleri
+ 
+| Yönetim Paneli | QR ile Saha Erişimi |
+|---|---|
+| ![Dashboard](docs/screenshots/01-dashboard.png) | ![QR](docs/screenshots/02-qr-scan.png) |
+ 
+| Vana Detay & Bakım Geçmişi | Müşteri / Tesis Yönetimi |
+|---|---|
+| ![Detay](docs/screenshots/03-valve-detail.png) | ![Müşteri](docs/screenshots/04-customer.png) |
+ 
 ---
-
-## 🚀 Özellikler
-
-### 📦 Vana Envanter Yönetimi
-- 8 farklı vana tipi (Ball, Gate, Globe, Check, Control, Plug, Diverter, Butterfly)
-- DN/PN, malzeme, API standardı ve sertifika bilgisi takibi
-- Üretim → Test → Sevkiyat → Garanti tarih yönetimi
-- Otomatik seri no üretimi
-- Durum yönetimi: Aktif / Bakımda / Uyarı / Kritik / Hizmet Dışı
-
-### 📱 QR Kod Sistemi
-- Her vana için otomatik QR kod üretimi (ZXing)
-- QR → Vana profil sayfasına yönlendirme
-- Saha personeli telefonla okutarak anında erişim
-
-### 🔧 Bakım & Arıza Defteri
-- Periyodik, Arıza, Revizyon, Garanti, Kurulum, Muayene kayıtları
-- Fotoğraf yükleme ve görüntüleme
-- Teknisyen bilgisi ve sonraki bakım tarihi
-- Kayıt girişi vananın durumunu otomatik günceller
-
-### 🏢 Müşteri & Tesis Yönetimi
-- Müşteri profili ve sektör bazlı yönetim
-- Tesis hiyerarşisi: Müşteri → Tesis → Vanalar
-- Petrol & Gaz, Kimya, Enerji, Su & Atıksu sektörleri
-
-### 📊 Dashboard & Uyarılar
-- Gerçek zamanlı istatistikler
-- 30 gün içinde bakımı gelen vanalar
-- Kritik durum uyarıları
-- Garantisi dolmak üzere olan vanalar
-
-### 👥 Kullanıcı Rolleri
-| Rol | Yetki |
-|-----|-------|
-| ADMIN | Tüm sistem yönetimi |
-| URETIM | Vana kaydı ve QR üretimi |
-| SAHA | QR okutma ve bakım kaydı |
-| MUSTERI | Kendi vanalarını görüntüleme |
-
+ 
+## Problem
+ 
+Endüstriyel tesislerde binlerce vana bulunur ve her birinin bakım geçmişi genelde kağıt
+formlarda ya da dağınık Excel dosyalarında tutulur. Bir vana arızalandığında "en son ne
+zaman bakım gördü, kim yaptı, hangi parça değişti" sorularının cevabı bulunamaz. Bu hem
+plansız duruşlara hem de garanti/sorumluluk anlaşmazlıklarına yol açar.
+ 
+## Çözüm
+ 
+- Her vanaya benzersiz bir **QR kod** atanır; etiket fiziksel olarak vananın üzerindedir
+- Teknisyen sahada telefonuyla kodu okutur, giriş yapar, o vananın tam geçmişini görür
+- Bakım kaydı **yerinde** girilir; fotoğraf eklenebilir, ofise dönmeye gerek kalmaz
+- Yönetici tesis bazında bakım yoğunluğunu ve gecikmiş bakımları tek ekrandan izler
+- Müşteri kendi tesisindeki vanaları görebilir, ama başka müşterinin verisine erişemez
 ---
-
-## 🛠️ Teknoloji Stack
-
-| Katman | Teknoloji |
-|--------|-----------|
-| Backend | Spring Boot 4.0 (Java 17) |
-| Veritabanı | Microsoft SQL Server |
-| Frontend | Thymeleaf + Tailwind CSS |
-| QR Kod | ZXing 3.5.3 |
-| Güvenlik | Spring Security (Session) |
-| ORM | Hibernate / Spring Data JPA |
-| Build | Maven |
-
+ 
+## Mimari
+ 
+```
+┌─────────────────────────────────────────┐
+│  Thymeleaf + Bootstrap (Sunum)          │
+├─────────────────────────────────────────┤
+│  Controller  — HTTP, validation, routing│
+├─────────────────────────────────────────┤
+│  Service     — iş kuralları, transaction│
+├─────────────────────────────────────────┤
+│  Repository  — Spring Data JPA          │
+├─────────────────────────────────────────┤
+│  MSSQL                                  │
+└─────────────────────────────────────────┘
+        ▲
+   Spring Security — rol tabanlı erişim, her katmanda uygulanır
+```
+ 
+**Neden bu mimari:** Proje tek bir tesis operasyonuna hizmet ediyor ve eşzamanlı kullanıcı
+sayısı düşük — mikroservise bölmek gereksiz karmaşıklık getirirdi. Bunun yerine katmanlı
+monolit tercih ettim; iş kurallarını Service katmanında topladım, böylece Controller'lar
+ince kaldı ve iş mantığı sunum teknolojisinden bağımsız test edilebilir hale geldi.
+ 
+## Veri Modeli
+ 
+Code-first yaklaşımı: entity sınıfları kaynak, şema JPA/Hibernate tarafından bunlardan
+üretiliyor. Şema değişiklikleri versiyon kontrolünde takip ediliyor.
+ 
+```
+Customer ──1:N──> Facility ──1:N──> Valve ──1:N──> MaintenanceRecord
+                                      │                    │
+                                      └──1:1──> QrCode      └──1:N──> Photo
+User ──N:1──> Role
+```
+ 
+## Yetkilendirme
+ 
+| Rol | Yetkiler |
+|---|---|
+| `ADMIN` | Tüm müşteri/tesis/vana yönetimi, kullanıcı oluşturma, raporlar |
+| `TECHNICIAN` | Atandığı tesislerdeki vanaları görür, bakım kaydı ve fotoğraf ekler |
+| `CUSTOMER` | Yalnızca kendi tesislerindeki vanaları ve bakım geçmişini görüntüler |
+ 
+Yetki kontrolü sadece arayüzde değil, Service katmanında da uygulanıyor — URL'yi elle
+yazarak başka müşterinin kaydına erişilemiyor.
+ 
 ---
-
-## ⚙️ Kurulum
-
+ 
+## Kurulum
+ 
 ### Gereksinimler
 - Java 17+
-- Microsoft SQL Server
 - Maven 3.8+
-
-### 1. Repo'yu Klonla
+- Microsoft SQL Server 2019+
+### Adımlar
+ 
 ```bash
 git clone https://github.com/Ahmetenesyensiz/valvetrack.git
 cd valvetrack
+cp src/main/resources/application-example.properties src/main/resources/application.properties
+# application.properties içindeki DB bilgilerini doldur
+mvn clean install
+mvn spring-boot:run
 ```
-
-### 2. Veritabanı Oluştur
-SQL Server'da `valvetrack` adında bir veritabanı oluştur.
-
-### 3. Konfigürasyon
-`src/main/resources/application.properties` dosyasını oluştur:
-```properties
-spring.datasource.url=jdbc:sqlserver://localhost:1433;databaseName=valvetrack;encrypt=true;trustServerCertificate=true
-spring.datasource.username=sa
-spring.datasource.password=YOUR_PASSWORD
-spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=false
-
-spring.servlet.multipart.max-file-size=10MB
-spring.servlet.multipart.max-request-size=50MB
-```
-
-### 4. Çalıştır
-```bash
-./mvnw spring-boot:run
-```
-
-### 5. Giriş
-`http://localhost:8080/login` adresini aç.
-
-| Kullanıcı | Şifre | Rol |
-|-----------|-------|-----|
-| admin | admin123 | Yönetici |
-| uretim | uretim123 | Üretim |
-| saha | saha123 | Saha |
-
+ 
+Uygulama `http://localhost:8080` adresinde çalışır.
+Varsayılan yönetici hesabı ilk açılışta seed edilir (bkz. `DataSeeder`).
+ 
+### Ortam Değişkenleri
+ 
+| Değişken | Açıklama |
+|---|---|
+| `DB_URL` | MSSQL bağlantı adresi |
+| `DB_USERNAME` | Veritabanı kullanıcısı |
+| `DB_PASSWORD` | Veritabanı şifresi |
+| `UPLOAD_PATH` | Bakım fotoğraflarının kaydedileceği dizin |
+ 
 ---
-
-## 📁 Proje Yapısı
-
-```
-valvetrack/
-├── src/main/java/com/kurvalf/valvetrack/
-│   ├── config/          # Security, WebMVC, DataInitializer
-│   ├── controller/      # Web controllers
-│   ├── model/           # JPA entity sınıfları
-│   ├── repository/      # Spring Data JPA repository'leri
-│   └── service/         # İş mantığı servisleri
-├── src/main/resources/
-│   └── templates/       # Thymeleaf HTML şablonları
-│       ├── layout.html
-│       ├── dashboard.html
-│       ├── login.html
-│       ├── valves/
-│       ├── customers/
-│       └── admin/
-└── pom.xml
-```
-
+ 
+## Öne Çıkan Teknik Kararlar
+ 
+- **Fotoğraflar veritabanında değil dosya sisteminde tutuluyor.** Binary veriyi DB'ye
+  koymak yedek boyutunu ve sorgu maliyetini şişiriyor; DB'de yalnızca dosya yolu duruyor.
+- **QR kod vana kaydı oluşturulurken üretiliyor**, istek anında değil. Saha erişiminde
+  ek gecikme olmuyor.
+- **Yetki kontrolü Service katmanında.** Yalnızca arayüzde gizlemek güvenlik değil;
+  aynı kontrol iş mantığı seviyesinde tekrarlanıyor.
+- **Soft delete.** Bakım kaydı ya da vana silindiğinde veri fiziksel olarak kaybolmuyor —
+  denetim izi (audit trail) korunuyor, bu tip sistemlerde geriye dönük sorgulanabilirlik şart.
+## Yol Haritası
+ 
+- [ ] Bakım tarihi yaklaşan vanalar için e-posta hatırlatma
+- [ ] Tesis bazlı bakım maliyeti raporu (PDF export)
+- [ ] REST API katmanı (mobil uygulama için)
+- [ ] Unit test kapsamının artırılması (Service katmanı öncelikli)
 ---
-
-## 🔄 Vana Yaşam Döngüsü
-
-```
-Üretim → QR Etiket → Sevkiyat → Kurulum → Periyodik Bakım → Arıza/Revizyon → Emeklilik
-```
-
----
-
-## 👨‍💻 Geliştirici
-
-**Ahmet Enes Yensiz**
-BTÜ Bilgisayar Mühendisliği Mezunu
-
-### Diğer Projeler
-- [MeetSync](https://github.com/Ahmetenesyensiz/meetsync-platform) — Kurumsal toplantı yönetimi (Spring Boot + Kafka + Redis)
-- [FinPulse](https://github.com/Ahmetenesyensiz/finpulse-market-analytics) — Real-time kripto analiz platformu
-
----
-
-## 📄 Lisans
-
-Bu proje Kurvalf Vana A.Ş. iş başvurusu amacıyla geliştirilmiştir.
+ 
+## Lisans
+ 
+MIT
