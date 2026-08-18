@@ -8,18 +8,6 @@ geçmişini görür ve yeni bakım kaydını yerinde girer.
  
 ---
  
-## Ekran Görüntüleri
- 
-| Yönetim Paneli | QR ile Saha Erişimi |
-|---|---|
-| ![Dashboard](docs/screenshots/01-dashboard.png) | ![QR](docs/screenshots/02-qr-scan.png) |
- 
-| Vana Detay & Bakım Geçmişi | Müşteri / Tesis Yönetimi |
-|---|---|
-| ![Detay](docs/screenshots/03-valve-detail.png) | ![Müşteri](docs/screenshots/04-customer.png) |
- 
----
- 
 ## Problem
  
 Endüstriyel tesislerde binlerce vana bulunur ve her birinin bakım geçmişi genelde kağıt
